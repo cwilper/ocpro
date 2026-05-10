@@ -1,35 +1,40 @@
 # ocpro
 
-OpenCode Profile Switcher. Run [OpenCode](https://opencode.ai) with isolated configuration profiles.
+Convenience wrapper around `opencode` that launches it with a named profile,
+using the [OPENCODE_CONFIG_DIR](https://opencode.ai/docs/config/#custom-directory)
+feature.
 
-## What it does
+Profiles are just standard OpenCode config directories, stored in `~/.config/ocpro/`.
 
-`ocpro` lets you maintain separate OpenCode configurations — different API keys, models, settings — under named profiles, and switch between them by name.
+> [!TIP]
+> Keep your global config minimal -- profiles can only add and override, NOT delete.
 
-Profiles are directories under `${XDG_CONFIG_HOME:-$HOME/.config}/ocpro/`:
+## Usage
 
-```
-~/.config/ocpro/
-  work/
-  personal/
-```
+```sh
+# Create a profile
+mkdir -p ~/.config/ocpro/work
 
-Running `ocpro work` launches `opencode` with `OPENCODE_CONFIG_DIR` pointed at `~/.config/ocpro/work/`. Any additional arguments are passed through to `opencode`.
+# Launch opencode with that profile
+ocpro work
 
-```
-ocpro <profile> [opencode-args...]
+# Pass arguments through to opencode
+ocpro work --help
+
+# Tab-complete profile names
+ocpro <TAB>
 ```
 
 ## Installation
 
-Copy or symlink the `ocpro` script somewhere on your `PATH`:
+Put the `ocpro` script somewhere on your `PATH`:
 
 ```sh
 cp ocpro ~/.local/bin/ocpro
 chmod +x ~/.local/bin/ocpro
 ```
 
-Then add shell integration to get the `ocpro` function and tab completion.
+Optionally, add tab completion for your shell:
 
 ### zsh
 
@@ -55,18 +60,3 @@ Add to your `~/.config/fish/config.fish`:
 ocpro init fish | source
 ```
 
-## Usage
-
-```sh
-# Create a profile
-mkdir -p ~/.config/ocpro/work
-
-# Launch opencode with that profile
-ocpro work
-
-# Pass arguments through to opencode
-ocpro work --help
-
-# Tab-complete profile names
-ocpro <TAB>
-```
