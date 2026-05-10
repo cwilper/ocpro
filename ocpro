@@ -16,11 +16,8 @@ _ocpro_run() {
 }
 
 _ocpro_init_zsh() {
-  local def
-  def="$(declare -f _ocpro_run)"
-  printf '%s\n' "$def" | sed 's/^_ocpro_run/ocpro/'
-  printf '\n# zsh completion for ocpro\nautoload -U compinit && compinit\n'
   cat <<'EOF'
+autoload -U compinit && compinit
 _ocpro_complete() {
   local profiles=()
   local ocpro_dir="${XDG_CONFIG_HOME:-$HOME/.config}/ocpro"
@@ -36,11 +33,7 @@ EOF
 }
 
 _ocpro_init_bash() {
-  local def
-  def="$(declare -f _ocpro_run)"
-  printf '%s\n' "$def" | sed 's/^_ocpro_run/ocpro/'
   cat <<'EOF'
-
 _ocpro_bash_complete() {
   local cur="${COMP_WORDS[COMP_CWORD]}"
   local ocpro_dir="${XDG_CONFIG_HOME:-$HOME/.config}/ocpro"
@@ -54,21 +47,6 @@ EOF
 
 _ocpro_init_fish() {
   cat <<'EOF'
-function ocpro
-  set -l ocpro_dir (set -q XDG_CONFIG_HOME; and echo $XDG_CONFIG_HOME; or echo $HOME/.config)/ocpro
-  if test (count $argv) -lt 1
-    echo "ocpro: must specify a profile (a directory in $ocpro_dir)" >&2
-    return 1
-  end
-  set -l profile $argv[1]
-  set -l profile_dir $ocpro_dir/$profile
-  if not test -d $profile_dir
-    echo "ocpro: no such directory: $profile_dir" >&2
-    return 1
-  end
-  OPENCODE_CONFIG_DIR=$profile_dir opencode $argv[2..]
-end
-
 complete -c ocpro --no-files
 complete -c ocpro -n '__fish_is_first_arg' -a '(set -l d (set -q XDG_CONFIG_HOME; and echo $XDG_CONFIG_HOME; or echo $HOME/.config)/ocpro; and test -d $d; and command ls $d)'
 EOF
