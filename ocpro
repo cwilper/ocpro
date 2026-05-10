@@ -35,16 +35,34 @@ compdef _ocpro_complete ocpro
 EOF
 }
 
+_ocpro_init_bash() {
+  local def
+  def="$(declare -f _ocpro_run)"
+  printf '%s\n' "$def" | sed 's/^_ocpro_run/ocpro/'
+  cat <<'EOF'
+
+_ocpro_bash_complete() {
+  local cur="${COMP_WORDS[COMP_CWORD]}"
+  local ocpro_dir="${XDG_CONFIG_HOME:-$HOME/.config}/ocpro"
+  if [[ $COMP_CWORD -eq 1 ]] && [[ -d "$ocpro_dir" ]]; then
+    COMPREPLY=( $(compgen -W "$(ls "$ocpro_dir")" -- "$cur") )
+  fi
+}
+complete -F _ocpro_bash_complete ocpro
+EOF
+}
+
 if [[ $# -ge 1 && "$1" == "init" ]]; then
   shift
   case "${1:-}" in
     zsh) _ocpro_init_zsh ;;
-    *) echo "ocpro: unsupported shell (only zsh supported)" >&2; exit 1 ;;
+    bash) _ocpro_init_bash ;;
+    *) echo "ocpro: unsupported shell (supported: zsh, bash)" >&2; exit 1 ;;
   esac
 elif [[ $# -ge 1 && "$1" == "--help" ]]; then
   printf 'Usage: ocpro init <shell> [profile] [args...]\n' >&2
   printf '       ocpro <profile> [args...]\n' >&2
-  printf '\nSupported shells for init: zsh\n' >&2
+  printf '\nSupported shells for init: zsh, bash\n' >&2
   exit 0
 else
   _ocpro_run "$@" || exit 1
