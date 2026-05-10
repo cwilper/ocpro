@@ -29,7 +29,7 @@ _ocpro_complete() {
       [[ -d "$d" ]] && profiles+=("${d:t}")
     done
   fi
-  _arguments '-s[show all]:profiles:($profiles)'
+  _arguments ':profiles:($profiles)'
 }
 compdef _ocpro_complete ocpro
 EOF
