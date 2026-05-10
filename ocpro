@@ -30,7 +30,7 @@ _ocpro_complete() {
       [[ -d "$d" ]] && profiles+=("${d:t}")
     done
   fi
-  compadd -- "$profiles[@]"
+  _arguments '*:profile:( $profiles )'
 }
 compdef _ocpro_complete ocpro
 EOF
