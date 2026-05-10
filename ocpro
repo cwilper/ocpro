@@ -13,11 +13,10 @@ ocpro_dir="${XDG_CONFIG_HOME:-$HOME/.config}/ocpro"
 ocpro() {
   local profile="$1"
 
-  [[ -z "$profile" ]] && die "must specify a profile (a directory in $ocpro_dir)"
-
   local profile_dir="$ocpro_dir/$profile"
 
-  [[ ! -d "$profile_dir" ]] && die "no such directory: $profile_dir"
+  [[ -n "$profile" ]] || die "must specify a profile (a directory in $ocpro_dir)"
+  [[ -d "$profile_dir" ]] || die "no such directory: $profile_dir"
 
   shift
 
