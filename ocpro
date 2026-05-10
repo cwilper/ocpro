@@ -29,9 +29,18 @@ _ocpro_complete() {
       [[ -d "$d" ]] && profiles+=("${d:t}")
     done
   fi
-  local prev="${words[2]}"
-  [[ -n "$prev" ]] && return
-  compadd -- "$profiles[@]"
+  local cur="${words[CURRENT]}"
+  local matching=()
+  for p in "$profiles[@]"; do
+    case "$p" in
+      "${cur}"*) matching+=("$p") ;;
+    esac
+  done
+  if [[ ${#matching[@]} -eq 0 ]]; then
+    compadd -- "$profiles[@]"
+  else
+    compadd -- "${matching[@]}"
+  fi
 }
 compdef _ocpro_complete ocpro
 EOF
