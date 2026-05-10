@@ -17,8 +17,10 @@ _ocpro_run() {
 
 _ocpro_init() {
   # Print the ocpro function definition plus zsh completion setup
-  printf '%s\n' "$(declare -f _ocpro_run | sed 's/declare -f _ocpro_run/declare -f ocpro/')"
-  printf '\n# zsh completion for ocpro\n'
+  local def
+  def="$(declare -f _ocpro_run)"
+  printf '%s\n' "$def" | sed 's/^_ocpro_run/ocpro/'
+  printf '\n# zsh completion for ocpro\nautoload -U compinit && compinit\n'
   cat <<'EOF'
 _ocpro_complete() {
   local profiles=()
