@@ -3,7 +3,7 @@
 # OpenCode Profile Switcher
 #
 
-ocpro_dir="$HOME/.config/ocpro"
+ocpro_dir="${XDG_CONFIG_HOME:-$HOME/.config}/ocpro"
 
 ocpro() {
   local profile="$1"
