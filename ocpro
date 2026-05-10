@@ -29,7 +29,7 @@ _ocpro_complete() {
       [[ -d "$d" ]] && profiles+=("${d:t}")
     done
   fi
-  [[ "${words[2]}" != "" ]] && return
+  [[ "$CURRENT" -gt 1 ]] && return
   local cur="${words[CURRENT]}"
   local matching=()
   for p in "$profiles[@]"; do
