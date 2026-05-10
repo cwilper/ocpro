@@ -30,7 +30,10 @@ _ocpro_complete() {
       [[ -d "$d" ]] && profiles+=("${d:t}")
     done
   fi
-  _arguments '*:profile:( $profiles )'
+  # Only complete the first argument (word after command)
+  local prev="${words[2]}"
+  [[ -n "$prev" ]] && return
+  compadd -- "$profiles[@]"
 }
 compdef _ocpro_complete ocpro
 EOF
