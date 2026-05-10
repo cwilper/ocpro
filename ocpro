@@ -52,17 +52,40 @@ complete -F _ocpro_bash_complete ocpro
 EOF
 }
 
+_ocpro_init_fish() {
+  cat <<'EOF'
+function ocpro
+  set -l ocpro_dir (set -q XDG_CONFIG_HOME; and echo $XDG_CONFIG_HOME; or echo $HOME/.config)/ocpro
+  if test (count $argv) -lt 1
+    echo "ocpro: must specify a profile (a directory in $ocpro_dir)" >&2
+    return 1
+  end
+  set -l profile $argv[1]
+  set -l profile_dir $ocpro_dir/$profile
+  if not test -d $profile_dir
+    echo "ocpro: no such directory: $profile_dir" >&2
+    return 1
+  end
+  OPENCODE_CONFIG_DIR=$profile_dir opencode $argv[2..]
+end
+
+complete -c ocpro --no-files
+complete -c ocpro -n '__fish_is_first_arg' -a '(set -l d (set -q XDG_CONFIG_HOME; and echo $XDG_CONFIG_HOME; or echo $HOME/.config)/ocpro; and test -d $d; and command ls $d)'
+EOF
+}
+
 if [[ $# -ge 1 && "$1" == "init" ]]; then
   shift
   case "${1:-}" in
     zsh) _ocpro_init_zsh ;;
     bash) _ocpro_init_bash ;;
-    *) echo "ocpro: unsupported shell (supported: zsh, bash)" >&2; exit 1 ;;
+    fish) _ocpro_init_fish ;;
+    *) echo "ocpro: unsupported shell (supported: zsh, bash, fish)" >&2; exit 1 ;;
   esac
 elif [[ $# -ge 1 && "$1" == "--help" ]]; then
   printf 'Usage: ocpro init <shell> [profile] [args...]\n' >&2
   printf '       ocpro <profile> [args...]\n' >&2
-  printf '\nSupported shells for init: zsh, bash\n' >&2
+  printf '\nSupported shells for init: zsh, bash, fish\n' >&2
   exit 0
 else
   _ocpro_run "$@" || exit 1
