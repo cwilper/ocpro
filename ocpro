@@ -3,24 +3,40 @@
 # OpenCode Profile Switcher
 #
 
-die() {
-  echo "ocpro: $1" >&2
-  exit 1
-}
-
 ocpro_dir="${XDG_CONFIG_HOME:-$HOME/.config}/ocpro"
 
-ocpro() {
+_ocpro_run() {
   local profile="$1"
+  local profile_dir="${OCPRO_DIR:-$HOME/.config/ocpro}/$profile"
 
-  local profile_dir="$ocpro_dir/$profile"
-
-  [[ -n "$profile" ]] || die "must specify a profile (a directory in $ocpro_dir)"
-  [[ -d "$profile_dir" ]] || die "no such directory: $profile_dir"
+  [[ -n "$profile" ]] || { echo "ocpro: must specify a profile (a directory in ${OCPRO_DIR:-$HOME/.config/ocpro})" >&2; return 1; }
+  [[ -d "$profile_dir" ]] || { echo "ocpro: no such directory: $profile_dir" >&2; return 1; }
 
   shift
-
   OPENCODE_CONFIG_DIR="$profile_dir" opencode "$@"
 }
 
-ocpro "$@"
+_ocpro_init() {
+  # Print the ocpro function definition plus zsh completion setup
+  printf '%s\n' "$(declare -f _ocpro_run | sed 's/declare -f _ocpro_run/declare -f ocpro/')"
+  printf '\n# zsh completion for ocpro\n'
+  cat <<'EOF'
+_ocpro_complete() {
+  local profiles=()
+  local ocp_dir="${OCPRO_DIR:-$HOME/.config/ocpro}"
+  if [[ -d "$ocp_dir" ]]; then
+    for d in "$ocp_dir"/*/; do
+      [[ -d "$d" ]] && profiles+=("${d:t}")
+    done
+  fi
+  compadd -- "$profiles[@]"
+}
+compdef _ocpro_complete ocpro
+EOF
+}
+
+if [[ $# -eq 1 && "$1" == "init" ]]; then
+  _ocpro_init
+else
+  _ocpro_run "$@" || exit 1
+fi
