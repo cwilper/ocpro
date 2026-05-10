@@ -15,8 +15,7 @@ _ocpro_run() {
   OPENCODE_CONFIG_DIR="$profile_dir" opencode "$@"
 }
 
-_ocpro_init() {
-  # Print the ocpro function definition plus zsh completion setup
+_ocpro_init_zsh() {
   local def
   def="$(declare -f _ocpro_run)"
   printf '%s\n' "$def" | sed 's/^_ocpro_run/ocpro/'
@@ -30,7 +29,6 @@ _ocpro_complete() {
       [[ -d "$d" ]] && profiles+=("${d:t}")
     done
   fi
-  # Only complete the first argument (word after command)
   local prev="${words[2]}"
   [[ -n "$prev" ]] && return
   compadd -- "$profiles[@]"
@@ -39,8 +37,17 @@ compdef _ocpro_complete ocpro
 EOF
 }
 
-if [[ $# -eq 1 && "$1" == "init" ]]; then
-  _ocpro_init
+if [[ $# -ge 1 && "$1" == "init" ]]; then
+  shift
+  case "${1:-}" in
+    zsh) _ocpro_init_zsh ;;
+    *) echo "ocpro: unsupported shell (only zsh supported)" >&2; exit 1 ;;
+  esac
+elif [[ $# -ge 1 && "$1" == "--help" ]]; then
+  printf 'Usage: ocpro init <shell> [profile] [args...]\n' >&2
+  printf '       ocpro <profile> [args...]\n' >&2
+  printf '\nSupported shells for init: zsh\n' >&2
+  exit 0
 else
   _ocpro_run "$@" || exit 1
 fi
